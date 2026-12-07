@@ -152,3 +152,31 @@ The tracing example demonstrates how to use to configure tracing subscribers
 
 Hyperlight-js supports debugging the guest runtime using GDB or LLDB through the `gdb` feature.
 For instructions on how to set up debugging, see the [Debugging the guest runtime](docs/guest-runtime-debugging.md) guide.
+
+### Experimental JavaScript debugger
+
+The JavaScript debugger uses DAP and is separate from native GDB/LLDB. It is
+opt-in; the normal `run_handler` example does not wait for a debugger.
+
+Cargo fetches the pinned [rquickjs fork](https://github.com/dblnz/rquickjs/tree/74acb6085540721753dbaf858f6d2dca7556f674)
+and its QuickJS submodule. No separate engine checkout is needed. With a usable
+Hyperlight backend, run from the repository root:
+
+```sh
+cargo run -p hyperlight-js --features debugger --example javascript_debugger
+```
+
+In VS Code, set a breakpoint on the recursive call in the
+[debugger demo handler](src/hyperlight-js/examples/javascript_debugger/handler.js),
+then run **Attach to Hyperlight JavaScript**. Continue from the entry stop to
+the first breakpoint, then continue once more to see two `fibonacci` frames
+during the module's load-time checks. Inspect `n`, clear the breakpoint, and
+step out. Set a breakpoint on `return result;`, then continue through the
+stop at handler entry. At the breakpoint, expand `result` in the Variables
+pane. Continue to see the full JSON summary for `n = 15`, including
+`fibonacci: 610`, in the terminal.
+
+The Debug Console can evaluate expressions in the selected frame and may change
+program state. Automatic watch and hover evaluation are unavailable. The PoC
+sends the 32 innermost stack frames at each stop and omits source paths longer
+than 512 bytes. Fetching stack frames on demand is follow-up work.

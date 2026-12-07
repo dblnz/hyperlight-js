@@ -101,6 +101,12 @@ name = "runtime_build"
 path = "runtime_build.rs"
 
 [[example]]
+name = "javascript_debugger"
+path = "examples/javascript_debugger/main.rs"
+required-features = ["debugger"]
+test = false
+
+[[example]]
 name = "run_handler"
 path = "examples/run_handler/main.rs"
 test = false
