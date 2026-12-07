@@ -79,6 +79,34 @@ impl ProtoJSSandbox {
         })
     }
 
+    /// Enables the DAP debugger: registers the binary debug exchange host
+    /// function and starts the DAP server thread on the given port.
+    ///
+    #[cfg(feature = "debugger")]
+    pub(super) fn enable_dap(&mut self, port: u16) -> Result<()> {
+        use crate::debug::{
+            create_dap_thread, create_shared_dap_context, DEBUG_EXCHANGE_FUNC_NAME,
+        };
+
+        let dap_context = create_shared_dap_context();
+        let ctx = dap_context.clone();
+
+        self.inner.register(
+            DEBUG_EXCHANGE_FUNC_NAME,
+            move |request: Vec<u8>| -> hyperlight_host::Result<Vec<u8>> {
+                ctx.exchange(&request).map_err(|error| {
+                    hyperlight_host::new_error!("Debugger protocol error: {error}")
+                })
+            },
+        )?;
+
+        let channel = create_dap_thread(port)
+            .map_err(|error| hyperlight_host::new_error!("DAP listener on port {port}: {error}"))?;
+        dap_context.set_channel(channel);
+
+        Ok(())
+    }
+
     /// Install a custom file system for module resolution and loading.
     ///
     /// Enables JavaScript module imports using the provided ~FileSystem~ implementation.

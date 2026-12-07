@@ -69,6 +69,9 @@ pub struct SandboxBuilder<S = NewSandbox> {
     output_transport_buffer_size: usize,
     host_function_modules: Vec<HostFunctionModule>,
     module_loader: Option<ExternalModuleLoader>,
+    /// TCP port for the DAP debug server, when debugging is enabled.
+    #[cfg(feature = "debugger")]
+    dap_port: Option<u16>,
 }
 
 /// The minimum scratch size for the JS runtime sandbox.
@@ -109,6 +112,8 @@ impl<S> SandboxBuilder<S> {
             requested_output_pool_pages: None,
             host_function_modules: Vec::new(),
             module_loader: None,
+            #[cfg(feature = "debugger")]
+            dap_port: None,
         }
     }
 
@@ -171,6 +176,13 @@ impl<S> SandboxBuilder<S> {
     #[cfg(any(kvm, mshv3, hvf))]
     pub fn with_interrupt_retry_delay(mut self, delay: Duration) -> Self {
         self.base_config.set_interrupt_retry_delay(delay);
+        self
+    }
+
+    /// Enable the JavaScript debugger on the specified DAP port.
+    #[cfg(feature = "debugger")]
+    pub fn with_debugger_port(mut self, port: u16) -> Self {
+        self.dap_port = Some(port);
         self
     }
 
@@ -383,13 +395,18 @@ impl SandboxBuilder<NewSandbox> {
         let config = self.get_config();
         let host_modules = host_modules_by_name(self.host_function_modules)?;
         let guest_binary = GuestBinary::Buffer(super::JSRUNTIME.to_vec());
-        let proto_js_sandbox = ProtoJSSandbox::new(
+        #[cfg_attr(not(feature = "debugger"), allow(unused_mut))]
+        let mut proto_js_sandbox = ProtoJSSandbox::new(
             guest_binary,
             Some(config),
             self.host_print_fn,
             host_modules,
             self.module_loader,
         )?;
+        #[cfg(feature = "debugger")]
+        if let Some(port) = self.dap_port {
+            proto_js_sandbox.enable_dap(port)?;
+        }
         Ok(proto_js_sandbox)
     }
 }

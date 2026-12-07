@@ -386,6 +386,26 @@ impl JSSandbox {
         self.inner.status()
     }
 
+    /// Enables the debugger for this sandbox.
+    ///
+    /// When enabled, the debugger will call the `hl_dap_debug_exchange` host function
+    /// when it hits a breakpoint or completes a step operation.
+    ///
+    /// # Arguments
+    ///
+    /// * `stop_on_entry` - If true, the debugger will stop at the first operation
+    ///   when a handler is called. If false, it will only stop at breakpoints.
+    ///
+    /// # Note
+    ///
+    /// Build with the `debugger` feature and configure a DAP port on the sandbox
+    /// builder before calling this method. This is separate from native GDB/LLDB.
+    #[cfg(feature = "debugger")]
+    #[instrument(err(Debug), skip(self), level=Level::DEBUG)]
+    pub fn enable_debugger(&mut self, stop_on_entry: bool) -> Result<()> {
+        self.inner.call::<()>("enable_debugger", (stop_on_entry,))
+    }
+
     #[cfg(test)]
     fn get_number_of_handlers(&self) -> usize {
         self.handlers.len()
