@@ -16,6 +16,10 @@ limitations under the License.
 #![no_std]
 extern crate alloc;
 
+#[cfg(all(test, not(hyperlight)))]
+#[path = "guest/dap.rs"]
+#[allow(dead_code)]
+mod dap_tests;
 mod globals;
 /// Hyperlight guest entry point — provides `hyperlight_main`,
 /// `guest_dispatch_function`, and all guest plumbing.
@@ -24,6 +28,9 @@ mod globals;
 mod guest;
 pub mod host;
 mod host_fn;
+#[cfg(any(hyperlight, test))]
+#[path = "guest/inspection.rs"]
+mod inspection;
 /// Native module infrastructure for the JS runtime.
 ///
 /// Contains the built-in native modules (io, crypto, console, require)

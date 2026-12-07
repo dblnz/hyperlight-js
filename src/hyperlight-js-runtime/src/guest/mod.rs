@@ -25,6 +25,9 @@ limitations under the License.
 //! - Libc stub implementations required by QuickJS
 //!
 //! This is all `cfg(hyperlight)` — compiled out entirely for native builds.
+extern crate alloc;
+pub mod dap;
+mod debugger_impl;
 
 use alloc::format;
 use alloc::string::String;
@@ -89,9 +92,14 @@ impl crate::host::Host for Host {
 }
 
 static RUNTIME: spin::LazyLock<Mutex<JsRuntime>> = spin::LazyLock::new(|| {
-    Mutex::new(JsRuntime::new(Host).unwrap_or_else(|e| {
-        panic!("Failed to initialize JS runtime: {e:#?}");
-    }))
+    Mutex::new({
+        let ctx = JsRuntime::new(Host).unwrap_or_else(|e| {
+            panic!("Failed to initialize JS runtime: {e:#?}");
+        });
+        debugger_impl::install_trace(&ctx.context);
+
+        ctx
+    })
 });
 
 #[main]
@@ -99,6 +107,14 @@ static RUNTIME: spin::LazyLock<Mutex<JsRuntime>> = spin::LazyLock::new(|| {
 pub extern "C" fn hyperlight_main() {
     // Initialise the runtime (custom modules are registered lazily on first use)
     let _ = &*RUNTIME;
+}
+
+/// Guest function to enable the debugger.
+#[guest_function("enable_debugger")]
+#[instrument(skip_all, level = "info")]
+fn enable_debugger_guest(stop_on_entry: bool) -> Result<()> {
+    debugger_impl::enable_debugger(stop_on_entry);
+    Ok(())
 }
 
 /// Registers a handler from an externally transported UTF-8 source buffer.
@@ -109,8 +125,8 @@ fn register_handler(
     handler_script: Vec<u8>,
     handler_pwd: String,
 ) -> Result<()> {
+    debugger_impl::reset_debugger_state();
     let handler_script = decode_utf8(handler_script, "handler source")?;
-
     RUNTIME
         .lock()
         .register_handler(function_name, handler_script, handler_pwd)?;
@@ -185,6 +201,7 @@ fn register_host_modules(host_modules_json: String) -> Result<()> {
 /// Runs a handler with external UTF-8 JSON input and returns external JSON bytes.
 #[guest_function("RunHandler")]
 fn run_handler(function_name: String, event: Vec<u8>, run_gc: bool) -> Result<Vec<u8>> {
+    debugger_impl::reset_debugger_state();
     let event = decode_utf8(event, "event JSON")?;
 
     Ok(RUNTIME
