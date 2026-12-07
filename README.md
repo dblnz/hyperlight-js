@@ -155,12 +155,15 @@ For instructions on how to set up debugging, see the [Debugging the guest runtim
 
 ### Experimental JavaScript debugger
 
+[**Try it yourself in GitHub Codespaces**](https://codespaces.new/dblnz/hyperlight-js/tree/main)
+
 The JavaScript debugger uses DAP and is separate from native GDB/LLDB. It is
 opt-in; the normal `run_handler` example does not wait for a debugger.
 
 Cargo fetches the pinned [rquickjs fork](https://github.com/dblnz/rquickjs/tree/74acb6085540721753dbaf858f6d2dca7556f674)
-and its QuickJS submodule. No separate engine checkout is needed. With a usable
-Hyperlight backend, run from the repository root:
+and its QuickJS submodule. No separate engine checkout is needed. The demo
+requires a usable Hyperlight backend (access to `/dev/kvm` in the Codespaces
+dev container). Run from the repository root:
 
 ```sh
 cargo run -p hyperlight-js --features debugger --example javascript_debugger
