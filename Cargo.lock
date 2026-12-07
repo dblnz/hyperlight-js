@@ -513,6 +513,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cobs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "colorchoice"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -590,6 +599,15 @@ name = "convert_case"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "633458d4ef8c78b72454de2d54fd6ab2e60f9e02be22f3c6104cdc8a4e0fceb9"
+dependencies = [
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "convert_case"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "affbf0190ed2caf063e3def54ff444b449371d55c58e513a95ab98eca50adb49"
 dependencies = [
  "unicode-segmentation",
 ]
@@ -1008,6 +1026,18 @@ dependencies = [
  "tracing",
  "zerocopy",
 ]
+
+[[package]]
+name = "embedded-io"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+
+[[package]]
+name = "embedded-io"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "encode_unicode"
@@ -1801,6 +1831,8 @@ name = "hyperlight-js-common"
 version = "0.5.0"
 dependencies = [
  "bytes",
+ "postcard",
+ "serde",
 ]
 
 [[package]]
@@ -1820,6 +1852,7 @@ dependencies = [
  "hyperlight-guest",
  "hyperlight-guest-bin",
  "hyperlight-js-common",
+ "log",
  "rquickjs",
  "serde",
  "serde_json",
@@ -2869,6 +2902,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "postcard"
+version = "1.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
+dependencies = [
+ "cobs",
+ "embedded-io 0.4.0",
+ "embedded-io 0.6.1",
+ "serde",
+]
+
+[[package]]
 name = "potential_utf"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3242,9 +3287,8 @@ dependencies = [
 
 [[package]]
 name = "rquickjs"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0a22bf72f515cc4189dd7c63d016f6de92a11eee98ddf7dd64794198f6eb34e"
+version = "0.12.1"
+source = "git+https://github.com/dblnz/rquickjs.git?rev=74acb6085540721753dbaf858f6d2dca7556f674#74acb6085540721753dbaf858f6d2dca7556f674"
 dependencies = [
  "rquickjs-core",
  "rquickjs-macro",
@@ -3252,9 +3296,8 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-core"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6657979a24d543e5fc66f32cef2f47ca82ce8eb55cec5f7d59a12b7b570bbf24"
+version = "0.12.1"
+source = "git+https://github.com/dblnz/rquickjs.git?rev=74acb6085540721753dbaf858f6d2dca7556f674#74acb6085540721753dbaf858f6d2dca7556f674"
 dependencies = [
  "async-lock",
  "hashbrown 0.17.1",
@@ -3264,24 +3307,24 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-macro"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a2ea9adb03b669c933482ff740b683cd36be7cef23891657a8ccb850401d286"
+version = "0.12.1"
+source = "git+https://github.com/dblnz/rquickjs.git?rev=74acb6085540721753dbaf858f6d2dca7556f674#74acb6085540721753dbaf858f6d2dca7556f674"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case 0.11.0",
+ "fnv",
+ "ident_case",
  "indexmap",
  "proc-macro-crate",
  "proc-macro2",
  "quote",
  "rquickjs-core",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
 name = "rquickjs-sys"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423"
+version = "0.12.1"
+source = "git+https://github.com/dblnz/rquickjs.git?rev=74acb6085540721753dbaf858f6d2dca7556f674#74acb6085540721753dbaf858f6d2dca7556f674"
 dependencies = [
  "bindgen 0.72.1",
  "cc",
