@@ -53,6 +53,7 @@ fn main() {
         gdb: { all(feature = "gdb", debug_assertions, target_arch = "x86_64") },
     }
 
+    println!("cargo:rerun-if-env-changed=DOCS_RS");
     if env::var("DOCS_RS").is_ok() {
         // docs.rs runs offline, so we can't prepare the sysroot for the guest target in there.
         // just bundle an empty resource to make sure the docs build correctly.
@@ -282,6 +283,9 @@ fn build_js_runtime(custom: Option<PathBuf>) -> PathBuf {
     let resource = target_dir.join(target).join(profile).join(bin);
 
     if let Ok(path) = resource.canonicalize() {
+        if env::var_os("CARGO_FEATURE_GDB").is_some() {
+            println!("cargo:warning=Guest runtime symbols: {}", path.display());
+        }
         path
     } else {
         panic!(
